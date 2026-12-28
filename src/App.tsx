@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import JSZip from 'jszip';
-import { buildTree, fileByPath, files } from './data/files';
+import { assetToBytes, buildTree, fileByPath, files } from './data/files';
 import { FileTree } from './components/FileTree';
 import { CodeViewer } from './components/CodeViewer';
 import { Instructions } from './components/Instructions';
@@ -38,7 +38,13 @@ export default function App() {
     setZipping(true);
     try {
       const zip = new JSZip();
-      files.forEach((f) => zip.file(`DailyPlanner/${f.path}`, f.content));
+      for (const f of files) {
+        if (f.binaryUrl) {
+          zip.file(`DailyPlanner/${f.path}`, await assetToBytes(f.binaryUrl));
+        } else {
+          zip.file(`DailyPlanner/${f.path}`, f.content);
+        }
+      }
       const blob = await zip.generateAsync({ type: 'blob' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

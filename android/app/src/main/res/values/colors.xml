@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Системные цвета: фон иконки приложения, сплэш-экран, окно до загрузки Compose.
+         Для красной темы замените значения (см. инструкцию):
+           launcher_background -> #8E3B46, launcher_accent -> #C0616B, window_bg -> #FBF5F5 -->
+    <color name="launcher_background">#2B5B84</color>
+    <color name="launcher_accent">#4A90E2</color>
+    <color name="window_bg">#F4F7FB</color>
+</resources>

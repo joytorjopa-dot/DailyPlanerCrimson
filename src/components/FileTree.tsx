@@ -14,6 +14,8 @@ const extColor: Record<string, string> = {
   properties: 'bg-slate-400',
   pro: 'bg-slate-400',
   md: 'bg-sky-400',
+  webp: 'bg-rose-400',
+  png: 'bg-rose-400',
 };
 
 function Row({ node, depth, selected, onSelect }: { node: TreeNode; depth: number } & Omit<Props, 'nodes'>) {
