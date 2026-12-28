@@ -1,6 +1,16 @@
-// Все файлы Android-проекта (папка /android) подгружаются как текст прямо во время сборки.
-const raw = import.meta.glob(['../../android/**/*', '../../android/.gitignore'], {
-  query: '?raw',
+// Текстовые файлы Android-проекта (папка /android) подгружаются как текст прямо во время сборки.
+const raw = import.meta.glob(
+  ['../../android/**/*', '!../../android/**/*.webp', '!../../android/**/*.png'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+) as Record<string, string>;
+
+// Бинарные ассеты (иконки .webp / .png) — как URL: как текст их грузить нельзя, данные портятся.
+const binaryRaw = import.meta.glob(['../../android/**/*.webp', '../../android/**/*.png'], {
+  query: '?url',
   import: 'default',
   eager: true,
 }) as Record<string, string>;
@@ -11,16 +21,24 @@ export interface ProjectFile {
   ext: string;
   content: string;
   lines: number;
+  /** Для бинарных файлов: URL/data-URL ассета (в сборке инлайнится vite-plugin-singlefile). */
+  binaryUrl?: string;
 }
 
-export const files: ProjectFile[] = Object.entries(raw)
-  .map(([key, content]) => {
-    const path = key.replace(/^(\.\.\/)+android\//, '');
+export const files: ProjectFile[] = [
+  ...Object.entries(raw).map(([key, content]) => {
+    const path = key.replace(/^(?:\.\.\/)+android\//, '');
     const name = path.split('/').pop() ?? path;
     const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';
     return { path, name, ext, content, lines: content.split('\n').length };
-  })
-  .sort((a, b) => a.path.localeCompare(b.path));
+  }),
+  ...Object.entries(binaryRaw).map(([key, url]) => {
+    const path = key.replace(/^(?:\.\.\/)+android\//, '');
+    const name = path.split('/').pop() ?? path;
+    const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';
+    return { path, name, ext, content: '', lines: 0, binaryUrl: url };
+  }),
+].sort((a, b) => a.path.localeCompare(b.path));
 
 export const fileByPath = (path: string) => files.find((f) => f.path === path);
 
@@ -51,9 +69,8 @@ export function buildTree(list: ProjectFile[]): TreeNode[] {
       let child = node.children!.find((c) => c.name === part);
       if (!child) {
         child = isFile ? { name: part, path: childPath, file: f } : { name: part, path: childPath, children: [] };
-        node.children!.push(child);
+        node = child;
       }
-      node = child;
     });
   }
   const compress = (n: TreeNode): TreeNode => {
@@ -67,4 +84,11 @@ export function buildTree(list: ProjectFile[]): TreeNode[] {
     return n;
   };
   return compress(root).children!;
+}
+
+/** Байты бинарного ассета для ZIP: data-URL декодируем сразу, обычный URL качаем fetch'ем. */
+export async function assetToBytes(url: string): Promise<Uint8Array> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Не удалось загрузить ${url}`);
+  return new Uint8Array(await res.arrayBuffer());
 }

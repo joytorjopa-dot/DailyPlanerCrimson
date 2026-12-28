@@ -42,6 +42,29 @@ export function CodeViewer({ file, highlightLineNo }: Props) {
     setTimeout(() => setCopied(false), 1600);
   };
 
+  if (file.binaryUrl) {
+    return (
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0F1B2A] shadow-sm">
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#13243A] px-4 py-2.5">
+          <div className="min-w-0">
+            <p className="truncate font-mono text-[13px] text-sky-200">{file.path}</p>
+            <p className="text-[11px] text-slate-400">бинарный файл (иконка)</p>
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-4 px-4 py-10">
+          <img
+            src={file.binaryUrl}
+            alt={file.name}
+            className="max-h-44 rounded-xl border border-white/10 bg-white/5 p-2"
+          />
+          <p className="text-center text-xs text-slate-400">
+            Бинарный файл — доступен в ZIP‑проекте и на вкладке файлов GitHub.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0F1B2A] shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#13243A] px-4 py-2.5">

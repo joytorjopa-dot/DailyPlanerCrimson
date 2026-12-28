@@ -1,0 +1,4 @@
+<resources>
+    <!-- Название приложения на экране телефона и в настройках -->
+    <string name="app_name">DailyPlanerCrimson-0.1.0</string>
+</resources>
